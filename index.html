@@ -126,6 +126,8 @@
   .estimate h3{font-size:1.4rem;margin-bottom:6px}
   .estimate .price{font-family:Oswald;font-size:2.6rem;color:var(--accent);margin:12px 0 4px}
   .estimate .note{font-size:.82rem;color:var(--muted)}
+  .estimate .validez{margin:14px 0;padding:10px 12px;border-left:4px solid var(--accent);border-radius:8px;background:rgba(255,122,26,.12);font-size:.85rem;line-height:1.45;color:var(--text)}
+  .estimate .validez strong{color:var(--accent)}
   .estimate ul{list-style:none;margin:18px 0;border-top:1px solid var(--line)}
   .estimate li{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:.93rem}
   .estimate li span:first-child{color:var(--muted)}
@@ -246,7 +248,7 @@
   <div class="container">
     <div class="section-title">
       <h2>Nuestros <span>trabajos</span></h2>
-      <p>Algunos de los proyectos que hemos realizado para nuestros clientes.</p>
+      <p>Algunos de los proyectos que hemo ws realizado para nuestros clientes.</p>
     </div>
     <div class="filters">
       <button class="active" data-filter="todos">Todos</button>
@@ -352,6 +354,7 @@
           <li><span>Material</span><span id="rMat">—</span></li>
           <li><span>Extras</span><span id="rExtras">—</span></li>
         </ul>
+        <p class="validez">⚠️ <strong>Validez máxima: 2 semanas.</strong> Los precios pueden variar por cambios en el costo del material o el stock disponible en las tiendas de Chiclayo.</p>
         <button class="btn" onclick="enviar('whatsapp')">Enviar por WhatsApp</button>
         <button class="btn outline" onclick="enviar('correo')">Enviar por correo</button>
         <div class="msg-ok" id="msgOk"></div>
@@ -569,7 +572,8 @@ function enviar(medio) {
 • Extras: ${rExtras.textContent}
 • Zona: ${ubicacion.value || "-"}
 • Detalle: ${detalle.value || "-"}
-• Estimado web: ${r.total}`;
+• Estimado web: ${r.total}
+• Validez del estimado: 2 semanas (hasta el ${new Date(Date.now() + 14*864e5).toLocaleDateString("es-PE")})`;
   if (medio === "whatsapp") {
     window.open(waLink + "?text=" + encodeURIComponent(texto), "_blank");
   } else {
