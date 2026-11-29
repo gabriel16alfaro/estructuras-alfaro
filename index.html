@@ -124,7 +124,11 @@
   .checks label{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);padding:8px 12px;border-radius:8px;cursor:pointer;margin:0;color:var(--text)}
   .checks input{width:auto;accent-color:var(--accent)}
   .estimate h3{font-size:1.4rem;margin-bottom:6px}
-  .estimate .price{font-family:Oswald;font-size:2.6rem;color:var(--accent);margin:12px 0 4px}
+  .hint{font-size:.8rem;color:var(--muted);margin-top:6px}
+  .hint.error{color:#ff6b6b}
+  .trampa{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+  .msg-ok.error{background:rgba(255,107,107,.12);color:#ff6b6b}
+  .btn[disabled]{opacity:.6;cursor:wait}
   .estimate .note{font-size:.82rem;color:var(--muted)}
   .estimate .validez{margin:14px 0;padding:10px 12px;border-left:4px solid var(--accent);border-radius:8px;background:rgba(255,122,26,.12);font-size:.85rem;line-height:1.45;color:var(--text)}
   .estimate .validez strong{color:var(--accent)}
@@ -283,7 +287,7 @@
   <div class="container">
     <div class="section-title">
       <h2>Cotiza tu <span>presupuesto</span></h2>
-      <p>Completa el formulario, obtén un precio estimado al instante y envíanos tu solicitud por WhatsApp o correo.</p>
+      <p>Completa el formulario con las especificaciones de tu trabajo, adjunta tus planos si los tienes y te enviaremos un presupuesto a medida.</p>
     </div>
     <div class="quote-wrap">
       <form class="panel" id="quoteForm" onsubmit="return false">
@@ -307,10 +311,9 @@
           <div>
             <label for="material">Material</label>
             <select id="material">
-              <option value="1">Hierro / fierro</option>
-              <option value="1.35">Acero galvanizado</option>
-              <option value="1.6">Aluminio</option>
-              <option value="2.2">Acero inoxidable</option>
+              <option>Hierro / fierro</option>
+              <option>Acero galvanizado</option>
+              <option>Acero inoxidable</option>
             </select>
           </div>
           <div>
@@ -341,23 +344,30 @@
             <label for="detalle">Describe tu proyecto</label>
             <textarea id="detalle" placeholder="Cuéntanos detalles: diseño, color, si ya tienes medidas exactas, plazos, etc."></textarea>
           </div>
+          <div class="full">
+            <label for="planos">Planos, fotos o referencias (opcional)</label>
+            <input id="planos" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.dwg,.dxf,.doc,.docx,.xls,.xlsx">
+            <p class="hint" id="planosInfo">PDF, imágenes, AutoCAD (DWG/DXF), Word o Excel. Hasta 5 archivos y 4 MB en total.</p>
+          </div>
+          <!-- Campo trampa contra spam: las personas no lo ven -->
+          <input id="web" name="web" type="text" tabindex="-1" autocomplete="off" class="trampa" aria-hidden="true">
         </div>
       </form>
 
       <aside class="panel estimate">
-        <h3>Presupuesto estimado</h3>
-        <p class="note">Valor referencial. El precio final se confirma tras la visita técnica gratuita.</p>
-        <div class="price" id="precio">S/ 0</div>
-        <p class="note" id="notaDiseno" hidden>Este trabajo se cotiza según las medidas y el diseño que desees. Cuéntanos tu idea en "Describe tu proyecto" y te enviamos el presupuesto.</p>
+        <h3>Resumen de tu solicitud</h3>
+        <p class="note">Revisaremos tus especificaciones y te enviaremos el presupuesto. La visita técnica es gratuita.</p>
         <ul>
           <li><span>Trabajo</span><span id="rTipo">—</span></li>
           <li><span>Medidas</span><span id="rArea">—</span></li>
           <li><span>Material</span><span id="rMat">—</span></li>
           <li><span>Extras</span><span id="rExtras">—</span></li>
+          <li><span>Archivos</span><span id="rArchivos">Ninguno</span></li>
         </ul>
-        <p class="validez">⚠️ <strong>Validez máxima: 2 semanas.</strong> Los precios pueden variar por cambios en el costo del material o el stock disponible en las tiendas de Chiclayo.</p>
-        <button class="btn" onclick="enviar('whatsapp')">Enviar por WhatsApp</button>
-        <button class="btn outline" onclick="enviar('correo')">Enviar por correo</button>
+        <p class="validez">⚠️ <strong>Validez máxima: 2 semanas.</strong> La cotización que te enviemos puede variar pasado ese plazo por cambios en el costo del material o el stock disponible en las tiendas de Chiclayo.</p>
+        <button class="btn" id="btnCorreo" onclick="enviar('correo')">Enviar solicitud por correo</button>
+        <button class="btn outline" onclick="enviar('whatsapp')">Enviar por WhatsApp</button>
+        <p class="note" style="margin-top:8px">Por WhatsApp se envía solo el texto; los planos llegan únicamente por correo.</p>
         <div class="msg-ok" id="msgOk"></div>
       </aside>
     </div>
@@ -425,7 +435,7 @@
 
 <script>
 /* =====================================================
-   CONFIGURACIÓN : Datos de la empresa y precios base de cada trabajo
+   CONFIGURACIÓN : Datos de la empresa y tipos de trabajo
    ===================================================== */
 const EMPRESA =  {
   // WhatsApp: código de país + número, SIN + ni espacios. El PRIMERO es el principal
@@ -440,27 +450,25 @@ const EMPRESA =  {
     { nombre:"Facebook",  url:"https://www.facebook.com/profile.php?id=100063027861602" },
     { nombre:"Instagram", url:"https://www.instagram.com/" }
   ],
-  direccion:"Ñustas 920",
-  moneda:   "S/ "
+  direccion:"Ñustas 920"
 };
 
-/* Trabajos del cotizador. "modo" define cómo se calcula:
-     "m2"      → precio por m² (ancho × largo). Ej: techos y mezzanines.
-     "medidas" → precio según alto × ancho de la pieza, ajustado por material.
-     "diseno"  → sin precio automático: se cotiza según medidas y diseño.
-   Precio: fijo (ej: 260) o rango entre corchetes (ej: [75, 90]), en soles por m². */
+/* Trabajos del cotizador. "modo" solo cambia cómo se piden las medidas:
+     "m2"      → ancho × largo (se muestran los m² totales). Ej: techos y mezzanines.
+     "medidas" → alto × ancho de cada pieza. Ej: puertas, ventanas, rejas.
+     "diseno"  → medidas + el diseño que describa el cliente. Ej: barandas, escaleras.
+   Los precios no se muestran: tú cotizas según las especificaciones que llegan por correo. */
 const TRABAJOS = {
-  techo:    { nombre:"Techo",                        modo:"m2",      precio:[75, 90] },
-  mezzanine:{ nombre:"Mezzanine",                    modo:"m2",      precio:[75, 90] },
-  porton:   { nombre:"Portón",                       modo:"medidas", precio:260 },
-  puerta:   { nombre:"Puertas",                      modo:"medidas", precio:300 },
-  ventana:  { nombre:"Ventana",                      modo:"medidas", precio:220 },
-  reja:     { nombre:"Reja de protección",           modo:"medidas", precio:150 },
+  techo:    { nombre:"Techo",                        modo:"m2" },
+  mezzanine:{ nombre:"Mezzanine",                    modo:"m2" },
+  porton:   { nombre:"Portón",                       modo:"medidas" },
+  puerta:   { nombre:"Puertas",                      modo:"medidas" },
+  ventana:  { nombre:"Ventana",                      modo:"medidas" },
+  reja:     { nombre:"Reja de protección",           modo:"medidas" },
   baranda:  { nombre:"Baranda",                      modo:"diseno" },
   escalera: { nombre:"Escalera metálica",            modo:"diseno" },
   otro:     { nombre:"Trabajos en acero inoxidable", modo:"diseno" }
 };
-const EXTRAS = { pintura:0.10, instalacion:0.15, diseno:0.20 }; // % adicional
 
 /* ===================== Datos de contacto ===================== */
 const saludo = encodeURIComponent("Hola, quisiera información o cotización de una estructura.");
@@ -532,71 +540,110 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbo
 
 /* ===================== Cotizador ===================== */
 Object.entries(TRABAJOS).forEach(([k, t]) => tipo.add(new Option(t.nombre, k)));
-const fmt = n => EMPRESA.moneda + Math.max(0, Math.round(n) || 0).toLocaleString("es");
+const MAX_ARCHIVOS = 5, MAX_BYTES = 4 * 1024 * 1024;   // límite del servidor (~4 MB)
+const kb = b => b < 1048576 ? Math.round(b / 1024) + " KB" : (b / 1048576).toFixed(1) + " MB";
 
-function calcular() {
+function resumen() {
   const t = TRABAJOS[tipo.value];
   const a = Math.max(0, +ancho.value), h = Math.max(0, +alto.value);
-  const area = a * h;
   const cant = Math.max(1, +cantidad.value || 1);
-  const factorMat = +material.value;
-  let extra = 0; const extrasSel = [];
-  for (const k in EXTRAS) if (document.getElementById(k).checked) {
-    extra += EXTRAS[k];
-    extrasSel.push(document.getElementById(k).parentElement.textContent.trim());
-  }
-  let total;
-  if (t.modo === "diseno") {
-    total = "A cotizar";
-  } else {
-    const [pMin, pMax = pMin] = [].concat(t.precio);   // acepta 260 o [75, 90]
-    const base = area * cant * factorMat * (1 + extra);
-    const tMin = base * pMin, tMax = base * pMax;
-    total = Math.round(tMin) === Math.round(tMax) ? fmt(tMin) : fmt(tMin) + " – " + fmt(tMax);
-  }
-  precio.textContent = total;
-  notaDiseno.hidden = t.modo !== "diseno";
+  const extrasSel = [...quoteForm.querySelectorAll(".checks input:checked")]
+    .map(i => i.parentElement.textContent.trim());
+  const medidas = t.modo === "m2"
+    ? `${a} × ${h} m (${(a * h * cant).toFixed(2)} m²)`
+    : `${a} × ${h} m` + (cant > 1 ? " c/u" : "");
   lblAlto.textContent = t.modo === "m2" ? "Largo (metros)" : "Alto (metros)";
   rTipo.textContent = t.nombre + (cant > 1 ? " × " + cant : "");
-  rArea.textContent = t.modo === "m2"
-    ? (area * cant).toFixed(2) + " m²"
-    : a + " × " + h + " m" + (cant > 1 ? " c/u" : "");
-  rMat.textContent = material.options[material.selectedIndex].text;
+  rArea.textContent = medidas;
+  rMat.textContent = material.value;
   rExtras.textContent = extrasSel.length ? extrasSel.join(", ") : "Ninguno";
-  return { t, area, cant, total, extrasSel };
+  return {
+    nombre: nombre.value.trim(), telefono: telefono.value.trim(), correo: correo.value.trim(),
+    trabajo: t.nombre, cantidad: cant, ancho: a, alto: h, medidas,
+    etiquetaAlto: t.modo === "m2" ? "Largo" : "Alto",
+    material: material.value, extras: extrasSel.join(", ") || "Ninguno",
+    zona: ubicacion.value.trim(), detalle: detalle.value.trim()
+  };
 }
-quoteForm.addEventListener("input", calcular);
-calcular();
+quoteForm.addEventListener("input", resumen);
+resumen();
 
-function enviar(medio) {
+function revisarArchivos() {
+  const files = [...planos.files];
+  const total = files.reduce((s, f) => s + f.size, 0);
+  let error = "";
+  if (files.length > MAX_ARCHIVOS) error = `Máximo ${MAX_ARCHIVOS} archivos.`;
+  else if (total > MAX_BYTES) error = `Los archivos pesan ${kb(total)} y el máximo es 4 MB. Envía los planos más pesados por WhatsApp.`;
+  planosInfo.classList.toggle("error", !!error);
+  planosInfo.textContent = error ||
+    (files.length ? files.map(f => `${f.name} (${kb(f.size)})`).join(" · ")
+                  : "PDF, imágenes, AutoCAD (DWG/DXF), Word o Excel. Hasta 5 archivos y 4 MB en total.");
+  rArchivos.textContent = files.length ? files.length + " archivo(s)" : "Ninguno";
+  return { files, error };
+}
+planos.addEventListener("change", revisarArchivos);
+
+const leerBase64 = f => new Promise((ok, mal) => {
+  const r = new FileReader();
+  r.onload = () => ok(String(r.result).split(",")[1]);
+  r.onerror = () => mal(r.error);
+  r.readAsDataURL(f);
+});
+
+function aviso(texto, error) {
+  msgOk.style.display = "block";
+  msgOk.classList.toggle("error", !!error);
+  msgOk.textContent = texto;
+}
+
+async function enviar(medio) {
   if (!nombre.value.trim() || !telefono.value.trim()) {
     alert("Por favor completa tu nombre y teléfono.");
     (nombre.value.trim() ? telefono : nombre).focus();
     return;
   }
-  const r = calcular();
-  const texto =
-`Hola, quiero solicitar un presupuesto:
-• Nombre: ${nombre.value}
-• Teléfono: ${telefono.value}
-• Correo: ${correo.value || "-"}
-• Trabajo: ${r.t.nombre} (x${r.cant})
-• Medidas: ${ancho.value} x ${alto.value} m
-• Material: ${rMat.textContent}
-• Extras: ${rExtras.textContent}
-• Zona: ${ubicacion.value || "-"}
-• Detalle: ${detalle.value || "-"}
-• Estimado web: ${r.total}
-• Validez del estimado: 2 semanas (hasta el ${new Date(Date.now() + 14*864e5).toLocaleDateString("es-PE")})`;
+  const d = resumen();
+
   if (medio === "whatsapp") {
+    const texto =
+`Hola, quiero solicitar un presupuesto:
+• Nombre: ${d.nombre}
+• Teléfono: ${d.telefono}
+• Correo: ${d.correo || "-"}
+• Trabajo: ${d.trabajo} (x${d.cantidad})
+• Medidas: ${d.medidas}
+• Material: ${d.material}
+• Extras: ${d.extras}
+• Zona: ${d.zona || "-"}
+• Detalle: ${d.detalle || "-"}`;
     window.open(waLink + "?text=" + encodeURIComponent(texto), "_blank");
-  } else {
-    location.href = "mailto:" + EMPRESA.correos.join(",") +
-      "?subject=" + encodeURIComponent("Solicitud de presupuesto - " + nombre.value) +
-      "&body=" + encodeURIComponent(texto);
+    aviso("¡Gracias " + d.nombre.split(" ")[0] + "! Te responderemos a la brevedad.");
+    return;
   }
-  msgOk.style.display = "block";
-  msgOk.textContent = "¡Gracias " + nombre.value.split(" ")[0] + "! Te responderemos a la brevedad.";
+
+  const { files, error } = revisarArchivos();
+  if (error) { aviso(error, true); return; }
+  btnCorreo.disabled = true;
+  btnCorreo.textContent = "Enviando…";
+  try {
+    const archivos = await Promise.all(files.map(async f =>
+      ({ nombre: f.name, tipo: f.type, datos: await leerBase64(f) })));
+    const res = await fetch("/api/cotizacion", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...d, web: web.value, archivos })
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.error || "No se pudo enviar.");
+    aviso("¡Gracias " + d.nombre.split(" ")[0] + "! Recibimos tu solicitud" +
+          (files.length ? " y tus archivos" : "") + ". Te enviaremos el presupuesto a la brevedad.");
+    planos.value = ""; revisarArchivos();
+  } catch (e) {
+    aviso((e.message || "No se pudo enviar.") + " Inténtalo de nuevo o escríbenos por WhatsApp.", true);
+  } finally {
+    btnCorreo.disabled = false;
+    btnCorreo.textContent = "Enviar solicitud por correo";
+  }
 }
 </script>
 </body>
