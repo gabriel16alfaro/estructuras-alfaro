@@ -318,7 +318,7 @@
             <input id="ancho" type="number" min="0" step="0.1" value="3">
           </div>
           <div>
-            <label for="alto">Alto / largo (metros)</label>
+            <label for="alto" id="lblAlto">Alto / largo (metros)</label>
             <input id="alto" type="number" min="0" step="0.1" value="2">
           </div>
           <div>
@@ -348,9 +348,10 @@
         <h3>Presupuesto estimado</h3>
         <p class="note">Valor referencial. El precio final se confirma tras la visita técnica gratuita.</p>
         <div class="price" id="precio">S/ 0</div>
+        <p class="note" id="notaDiseno" hidden>Este trabajo se cotiza según las medidas y el diseño que desees. Cuéntanos tu idea en "Describe tu proyecto" y te enviamos el presupuesto.</p>
         <ul>
           <li><span>Trabajo</span><span id="rTipo">—</span></li>
-          <li><span>Medida total</span><span id="rArea">—</span></li>
+          <li><span>Medidas</span><span id="rArea">—</span></li>
           <li><span>Material</span><span id="rMat">—</span></li>
           <li><span>Extras</span><span id="rExtras">—</span></li>
         </ul>
@@ -443,18 +444,21 @@ const EMPRESA =  {
   moneda:   "S/ "
 };
 
-/* Precio por m² de cada trabajo.
-   Puedes poner un precio fijo (ej: 260) o un rango entre corchetes (ej: [75, 90]). */
+/* Trabajos del cotizador. "modo" define cómo se calcula:
+     "m2"      → precio por m² (ancho × largo). Ej: techos y mezzanines.
+     "medidas" → precio según alto × ancho de la pieza, ajustado por material.
+     "diseno"  → sin precio automático: se cotiza según medidas y diseño.
+   Precio: fijo (ej: 260) o rango entre corchetes (ej: [75, 90]), en soles por m². */
 const TRABAJOS = {
-  techo:    { nombre:"Techo",                precio:[75, 90], unidad:"m²" },
-  mezzanine:{ nombre:"Mezzanine",            precio:[75, 90], unidad:"m²" },
-  porton:   { nombre:"Portón",               precio:260, unidad:"m²" },
-  puerta:   { nombre:"Puertas", precio:300, unidad:"m²" },
-  ventana:  { nombre:"Ventana",              precio:220, unidad:"m²" },
-  reja:     { nombre:"Reja de protección",   precio:150, unidad:"m²" },
-  baranda:  { nombre:"Baranda",              precio:180, unidad:"m²" },
-  escalera: { nombre:"Escalera metálica",    precio:450, unidad:"m²" },
-  otro:     { nombre:"Trabajos en acero inoxidable", precio:100, unidad:"m²" }
+  techo:    { nombre:"Techo",                        modo:"m2",      precio:[75, 90] },
+  mezzanine:{ nombre:"Mezzanine",                    modo:"m2",      precio:[75, 90] },
+  porton:   { nombre:"Portón",                       modo:"medidas", precio:260 },
+  puerta:   { nombre:"Puertas",                      modo:"medidas", precio:300 },
+  ventana:  { nombre:"Ventana",                      modo:"medidas", precio:220 },
+  reja:     { nombre:"Reja de protección",           modo:"medidas", precio:150 },
+  baranda:  { nombre:"Baranda",                      modo:"diseno" },
+  escalera: { nombre:"Escalera metálica",            modo:"diseno" },
+  otro:     { nombre:"Trabajos en acero inoxidable", modo:"diseno" }
 };
 const EXTRAS = { pintura:0.10, instalacion:0.15, diseno:0.20 }; // % adicional
 
@@ -532,7 +536,8 @@ const fmt = n => EMPRESA.moneda + Math.max(0, Math.round(n) || 0).toLocaleString
 
 function calcular() {
   const t = TRABAJOS[tipo.value];
-  const area = Math.max(0, +ancho.value) * Math.max(0, +alto.value);
+  const a = Math.max(0, +ancho.value), h = Math.max(0, +alto.value);
+  const area = a * h;
   const cant = Math.max(1, +cantidad.value || 1);
   const factorMat = +material.value;
   let extra = 0; const extrasSel = [];
@@ -540,13 +545,22 @@ function calcular() {
     extra += EXTRAS[k];
     extrasSel.push(document.getElementById(k).parentElement.textContent.trim());
   }
-  const [pMin, pMax = pMin] = [].concat(t.precio);   // acepta 260 o [75, 90]
-  const base = area * cant * factorMat * (1 + extra);
-  const tMin = base * pMin, tMax = base * pMax;
-  const total = Math.round(tMin) === Math.round(tMax) ? fmt(tMin) : fmt(tMin) + " – " + fmt(tMax);
+  let total;
+  if (t.modo === "diseno") {
+    total = "A cotizar";
+  } else {
+    const [pMin, pMax = pMin] = [].concat(t.precio);   // acepta 260 o [75, 90]
+    const base = area * cant * factorMat * (1 + extra);
+    const tMin = base * pMin, tMax = base * pMax;
+    total = Math.round(tMin) === Math.round(tMax) ? fmt(tMin) : fmt(tMin) + " – " + fmt(tMax);
+  }
   precio.textContent = total;
+  notaDiseno.hidden = t.modo !== "diseno";
+  lblAlto.textContent = t.modo === "m2" ? "Largo (metros)" : "Alto (metros)";
   rTipo.textContent = t.nombre + (cant > 1 ? " × " + cant : "");
-  rArea.textContent = (area * cant).toFixed(2) + " " + t.unidad;
+  rArea.textContent = t.modo === "m2"
+    ? (area * cant).toFixed(2) + " m²"
+    : a + " × " + h + " m" + (cant > 1 ? " c/u" : "");
   rMat.textContent = material.options[material.selectedIndex].text;
   rExtras.textContent = extrasSel.length ? extrasSel.join(", ") : "Ninguno";
   return { t, area, cant, total, extrasSel };
