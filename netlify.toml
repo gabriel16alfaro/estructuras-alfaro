@@ -1,6 +1,11 @@
 [build]
   publish = "."
 
+# GMAIL_USER es el correo de la empresa, que ya aparece públicamente en la página,
+# así que no debe frenar la publicación. La contraseña (GMAIL_APP_PASSWORD) sí se revisa.
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "GMAIL_USER"
+
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
