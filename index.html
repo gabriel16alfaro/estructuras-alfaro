@@ -102,6 +102,16 @@
   .work figcaption strong{display:block;font-family:Oswald;font-size:1.1rem}
   .work figcaption span{font-size:.8rem;color:var(--accent-2);text-transform:uppercase;letter-spacing:1px}
   .work.hide{display:none}
+  .work .elegir{position:absolute;top:10px;right:10px;z-index:2;background:rgba(0,0,0,.7);color:#fff;border:1px solid rgba(255,255,255,.3);padding:7px 12px;border-radius:20px;font:600 .82rem Inter;cursor:pointer;transition:.2s}
+  .work .elegir:hover{border-color:var(--accent)}
+  .work .elegir.on{background:var(--accent);color:#1a1a1a;border-color:var(--accent)}
+  .work.noimg .elegir{display:none}
+  .modelos{display:flex;flex-wrap:wrap;gap:10px}
+  .modelo{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 6px 6px 8px;font-size:.88rem}
+  .modelo img{width:52px;height:39px;object-fit:cover;border-radius:4px}
+  .modelo button{background:none;border:0;color:var(--muted);font-size:1.2rem;line-height:1;cursor:pointer;padding:2px 6px}
+  .modelo button:hover{color:#ff6b6b}
+  .hint a{color:var(--accent)}
   .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
   .lightbox.open{display:flex}
   .lightbox img{max-height:82vh;border-radius:8px}
@@ -263,15 +273,15 @@
       <button data-filter="otros">Otros</button>
     </div>
     <div class="gallery" id="gallery">
-      <figure class="work" data-cat="techos"><img src="fotos/techo-1.jpg" alt="Techo para cochera"><figcaption><span>Techos</span><strong>Techo para cochera</strong></figcaption></figure>
-      <figure class="work" data-cat="techos"><img src="fotos/techo-2.jpg" alt="Estructura para galpón"><figcaption><span>Techos</span><strong>Estructura para galpón</strong></figcaption></figure>
-      <figure class="work" data-cat="puertas"><img src="fotos/porton-1.jpg" alt="Portón corredizo"><figcaption><span>Puertas y portones</span><strong>Portón corredizo</strong></figcaption></figure>
-      <figure class="work" data-cat="puertas"><img src="fotos/puerta-1.jpg" alt="Puerta de seguridad"><figcaption><span>Puertas y portones</span><strong>Puerta de seguridad</strong></figcaption></figure>
-      <figure class="work" data-cat="ventanas"><img src="fotos/ventana-1.jpg" alt="Ventanas de hierro"><figcaption><span>Ventanas</span><strong>Ventanas de hierro</strong></figcaption></figure>
-      <figure class="work" data-cat="rejas"><img src="fotos/reja-1.jpg" alt="Rejas de protección"><figcaption><span>Rejas</span><strong>Rejas de protección</strong></figcaption></figure>
-      <figure class="work" data-cat="rejas"><img src="fotos/reja-2.jpg" alt="Cerco perimetral"><figcaption><span>Rejas</span><strong>Cerco perimetral</strong></figcaption></figure>
-      <figure class="work" data-cat="otros"><img src="fotos/escalera-1.jpg" alt="Escalera metálica"><figcaption><span>Otros</span><strong>Escalera metálica</strong></figcaption></figure>
-      <figure class="work" data-cat="otros"><img src="fotos/baranda-1.jpg" alt="Baranda para balcón"><figcaption><span>Otros</span><strong>Baranda para balcón</strong></figcaption></figure>
+      <figure class="work" data-cat="techos" data-tipo="techo"><img src="fotos/techo-1.jpg" alt="Techo para cochera"><figcaption><span>Techos</span><strong>Techo para cochera</strong></figcaption></figure>
+      <figure class="work" data-cat="techos" data-tipo="techo"><img src="fotos/techo-2.jpg" alt="Estructura para galpón"><figcaption><span>Techos</span><strong>Estructura para galpón</strong></figcaption></figure>
+      <figure class="work" data-cat="puertas" data-tipo="porton"><img src="fotos/porton-1.jpg" alt="Portón corredizo"><figcaption><span>Puertas y portones</span><strong>Portón corredizo</strong></figcaption></figure>
+      <figure class="work" data-cat="puertas" data-tipo="puerta"><img src="fotos/puerta-1.jpg" alt="Puerta de seguridad"><figcaption><span>Puertas y portones</span><strong>Puerta de seguridad</strong></figcaption></figure>
+      <figure class="work" data-cat="ventanas" data-tipo="ventana"><img src="fotos/ventana-1.jpg" alt="Ventanas de hierro"><figcaption><span>Ventanas</span><strong>Ventanas de hierro</strong></figcaption></figure>
+      <figure class="work" data-cat="rejas" data-tipo="reja"><img src="fotos/reja-1.jpg" alt="Rejas de protección"><figcaption><span>Rejas</span><strong>Rejas de protección</strong></figcaption></figure>
+      <figure class="work" data-cat="rejas" data-tipo="reja"><img src="fotos/reja-2.jpg" alt="Cerco perimetral"><figcaption><span>Rejas</span><strong>Cerco perimetral</strong></figcaption></figure>
+      <figure class="work" data-cat="otros" data-tipo="escalera"><img src="fotos/escalera-1.jpg" alt="Escalera metálica"><figcaption><span>Otros</span><strong>Escalera metálica</strong></figcaption></figure>
+      <figure class="work" data-cat="otros" data-tipo="baranda"><img src="fotos/baranda-1.jpg" alt="Baranda para balcón"><figcaption><span>Otros</span><strong>Baranda para balcón</strong></figcaption></figure>
     </div>
   </div>
 </section>
@@ -345,9 +355,14 @@
             <textarea id="detalle" placeholder="Cuéntanos detalles: diseño, color, si ya tienes medidas exactas, plazos, etc."></textarea>
           </div>
           <div class="full">
-            <label for="planos">Planos, fotos o referencias (opcional)</label>
+            <label>Modelos de nuestro catálogo (opcional)</label>
+            <div class="modelos" id="modelos"></div>
+            <p class="hint" id="modelosInfo"></p>
+          </div>
+          <div class="full">
+            <label for="planos">Tus planos o fotos de cómo lo quieres (opcional)</label>
             <input id="planos" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.dwg,.dxf,.doc,.docx,.xls,.xlsx">
-            <p class="hint" id="planosInfo">PDF, imágenes, AutoCAD (DWG/DXF), Word o Excel. Hasta 5 archivos y 4 MB en total.</p>
+            <p class="hint" id="planosInfo">Sube una foto de la puerta, portón, ventana, reja, baranda u otro trabajo que te guste, o tus planos (PDF, imágenes, AutoCAD, Word o Excel). Hasta 5 archivos y 4 MB en total.</p>
           </div>
           <!-- Campo trampa contra spam: las personas no lo ven -->
           <input id="web" name="web" type="text" tabindex="-1" autocomplete="off" class="trampa" aria-hidden="true">
@@ -362,6 +377,7 @@
           <li><span>Medidas</span><span id="rArea">—</span></li>
           <li><span>Material</span><span id="rMat">—</span></li>
           <li><span>Extras</span><span id="rExtras">—</span></li>
+          <li><span>Modelos</span><span id="rModelos">Ninguno</span></li>
           <li><span>Archivos</span><span id="rArchivos">Ninguno</span></li>
         </ul>
         <p class="validez">⚠️ <strong>Validez máxima: 2 semanas.</strong> La cotización que te enviemos puede variar pasado ese plazo por cambios en el costo del material o el stock disponible en las tiendas de Chiclayo.</p>
@@ -520,6 +536,13 @@ document.querySelectorAll(".work").forEach(w => {
   const sinFoto = () => { w.classList.add("noimg"); img.style.display = "none"; };
   img.onerror = sinFoto;
   if (img.complete && img.naturalWidth === 0) sinFoto();
+  // Botón "Quiero uno así": agrega este modelo a la cotización
+  const elegir = document.createElement("button");
+  elegir.type = "button";
+  elegir.className = "elegir";
+  elegir.textContent = "＋ Quiero uno así";
+  elegir.onclick = e => { e.stopPropagation(); alternarModelo(w); };
+  w.append(elegir);
   w.onclick = () => {
     if (w.classList.contains("noimg")) return;
     lbImg.src = img.src;
@@ -541,6 +564,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbo
 /* ===================== Cotizador ===================== */
 Object.entries(TRABAJOS).forEach(([k, t]) => tipo.add(new Option(t.nombre, k)));
 const MAX_ARCHIVOS = 5, MAX_BYTES = 4 * 1024 * 1024;   // límite del servidor (~4 MB)
+const MAX_MODELOS = 3;
+const elegidos = [];   // modelos del catálogo elegidos: [{ src, titulo, fig }]
 const kb = b => b < 1048576 ? Math.round(b / 1024) + " KB" : (b / 1048576).toFixed(1) + " MB";
 
 function resumen() {
@@ -562,7 +587,8 @@ function resumen() {
     trabajo: t.nombre, cantidad: cant, ancho: a, alto: h, medidas,
     etiquetaAlto: t.modo === "m2" ? "Largo" : "Alto",
     material: material.value, extras: extrasSel.join(", ") || "Ninguno",
-    zona: ubicacion.value.trim(), detalle: detalle.value.trim()
+    zona: ubicacion.value.trim(), detalle: detalle.value.trim(),
+    modelos: elegidos.map(m => ({ src: m.src, titulo: m.titulo }))
   };
 }
 quoteForm.addEventListener("input", resumen);
@@ -577,11 +603,50 @@ function revisarArchivos() {
   planosInfo.classList.toggle("error", !!error);
   planosInfo.textContent = error ||
     (files.length ? files.map(f => `${f.name} (${kb(f.size)})`).join(" · ")
-                  : "PDF, imágenes, AutoCAD (DWG/DXF), Word o Excel. Hasta 5 archivos y 4 MB en total.");
+                  : planosInfo.dataset.inicial);
   rArchivos.textContent = files.length ? files.length + " archivo(s)" : "Ninguno";
   return { files, error };
 }
+planosInfo.dataset.inicial = planosInfo.textContent;
 planos.addEventListener("change", revisarArchivos);
+
+/* Modelos elegidos del catálogo ("Quiero uno así" en Nuestros trabajos) */
+function alternarModelo(fig) {
+  const src = fig.querySelector("img").getAttribute("src");
+  const i = elegidos.findIndex(m => m.src === src);
+  if (i >= 0) elegidos.splice(i, 1);
+  else {
+    if (elegidos.length >= MAX_MODELOS) {
+      alert(`Puedes elegir hasta ${MAX_MODELOS} modelos del catálogo.`);
+      return;
+    }
+    elegidos.push({ src, titulo: fig.querySelector("strong").textContent, fig });
+    if (fig.dataset.tipo && TRABAJOS[fig.dataset.tipo]) tipo.value = fig.dataset.tipo;
+  }
+  pintarModelos();
+}
+function pintarModelos() {
+  document.querySelectorAll(".work .elegir").forEach(b => {
+    const on = elegidos.some(m => m.fig === b.parentElement);
+    b.classList.toggle("on", on);
+    b.textContent = on ? "✓ Elegido" : "＋ Quiero uno así";
+  });
+  modelos.innerHTML = "";
+  elegidos.forEach(m => {
+    const chip = document.createElement("div");
+    chip.className = "modelo";
+    chip.innerHTML = `<img src="${m.src}" alt=""><span></span><button type="button" title="Quitar" aria-label="Quitar">×</button>`;
+    chip.querySelector("span").textContent = m.titulo;
+    chip.querySelector("button").onclick = () => alternarModelo(m.fig);
+    modelos.append(chip);
+  });
+  modelosInfo.innerHTML = elegidos.length
+    ? `Puedes elegir hasta ${MAX_MODELOS}. <a href="#trabajos">Ver más trabajos</a>`
+    : `¿Te gustó alguno de <a href="#trabajos">nuestros trabajos</a>? Pulsa “Quiero uno así” en la foto y aparecerá aquí.`;
+  rModelos.textContent = elegidos.length ? elegidos.map(m => m.titulo).join(", ") : "Ninguno";
+  resumen();
+}
+pintarModelos();
 
 const leerBase64 = f => new Promise((ok, mal) => {
   const r = new FileReader();
@@ -615,7 +680,9 @@ async function enviar(medio) {
 • Material: ${d.material}
 • Extras: ${d.extras}
 • Zona: ${d.zona || "-"}
-• Detalle: ${d.detalle || "-"}`;
+• Detalle: ${d.detalle || "-"}` +
+      (d.modelos.length ? "\n• Modelos del catálogo:\n" +
+        d.modelos.map(m => `   - ${m.titulo}: ${new URL(m.src, location.href).href}`).join("\n") : "");
     window.open(waLink + "?text=" + encodeURIComponent(texto), "_blank");
     aviso("¡Gracias " + d.nombre.split(" ")[0] + "! Te responderemos a la brevedad.");
     return;
